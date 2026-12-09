@@ -1,48 +1,65 @@
-// 1. 본인이름학번의 네임스페이스
+#include "student.h"
+#include "studentUni.h"
+#include <memory>
+#include <vector>
 
-// -본인이름학번 네임스페이스 예: 이름이 김프로이고 학번이 3727500일 경우 KimPro3727500
+int main()
+{
+    using namespace hongyejin2649058;
+    
+    try{
+        studentUni su{"Hong", 2649058, 100, "Engineering"};
+        su.print();
 
-// using 지시자는 cpp파일에서는 영역 { block } 안에서 사용, 헤더파일엔 using 지시자는 사용하지 않고 네임스페이스 지정자를 사용합니다.
+        student s{su};
+        s.print();
+        std::cout << std::endl;
 
-// -using 지시자 예: { using namespace std; cout << "Enter your id: "; }
+        studentUni* suptr{&su}; //슬라이스 문제 해결
+        suptr->print();
+        student* sptr{suptr};
+        sptr->print();
+        std::cout << std::endl;
 
-// -네임스페이스 지정자 예: std::cout << "Enter your id: ";
+        student* dsptr{ new studentUni{"Park", 2649055, 90, "Programming"} };
+        dsptr->print();
+    
 
+        std::unique_ptr<student> up{std::make_unique<studentUni>("Kim", 1234567, 80, "Korean")};
+        up->print();
+        std::cout << std::endl;
+        //studentUni를 가리키지만 student형
+        //std::unique_ptr<student>
 
+        std::vector<student> v1;
+        v1.push_back(su);
+        v1.push_back(s);
+        for (const auto& vi : v1) 
+            vi.print();
+        std::cout << std::endl; //슬라이스 문제 발생
+        
+        std::vector<student*> v2;
+        v2.push_back(suptr);
+        v2.push_back(sptr);
+        v2.push_back(dsptr);
+        for (const auto& vi : v2)
+            vi->print();
+        std::cout << std::endl;
 
-// 2. 예외클래스.h: 예외클래스를 인라인으로 정의합니다.
-
-// 1의 본인이름학번의 네임스페이스 안에 클래스를 정의합니다. 
-
-// 예외클래스는 std::exception을 공개적으로 상속합니다. 
-
-// private 멤버변수 std::string형
-
-// public
-
-// -생성자: std::string형 멤버변수를 초기화 (초기값도 넣어주기)
-
-// -const get 접근함수: std::string형 멤버변수를 리턴
-
-
-
-// 3. 클래스1.h: 지난 실습에서 만든 클래스에 다음을 변경
-
-// std::exit함수를 호출하는 부분을 예외클래스에 메시지를 넣어 던지게 변경
-
-
-
-// 4. 클래스3.h: 지난 실습에서 만든 클래스에 다음을 변경
-
-// std::exit함수를 호출하는 부분을 예외클래스에 메시지를 넣어 던지게 변경
-
-
-
-// 5. main.cpp: 테스트파일
-
-// -try구문안에 객체를 입력받고, 출력하는 테스트를 해보기 
-
-// -catch구문에서는 예외클래스를 잡습니다. 
-
-// cerr을 이용해 메시지를 콘솔창으로 출력합니다. 
-
+        std::vector<std::unique_ptr<student>> v3;
+        v3.push_back(std::make_unique<student>("choi", 2345678, 70));
+        v3.push_back(std::move(up));
+        
+        for (const auto& vi : v3)
+            vi->print();
+        std::cout << std::endl;
+        
+        delete dsptr;
+    }
+    
+    catch(const myException& e)
+    {   
+        std::cerr << e.getMessage();
+    }
+    return 0;
+}
